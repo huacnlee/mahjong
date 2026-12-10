@@ -23,10 +23,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install nsh
-        run: |
-          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=$NSH_VERSION sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
+          components: web
       - name: Test
         run: nsh test
       - name: Package

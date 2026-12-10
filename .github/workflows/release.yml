@@ -25,10 +25,10 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Install nsh
-        run: |
-          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=$NSH_VERSION sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
+          components: ios
       - name: Test
         run: nsh test
       - name: macOS
@@ -75,10 +75,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
-      - name: Install nsh
-        run: |
-          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=$NSH_VERSION sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
+          components: android
       - name: Package
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -101,10 +101,9 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install nsh
-        run: |
-          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=$NSH_VERSION sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
       - name: Package
         run: |
           nsh package --target linux -o out/linux
@@ -119,12 +118,9 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Install nsh
-        shell: pwsh
-        run: |
-          $env:NSH_VERSION = "${{ env.NSH_VERSION }}"
-          irm https://nsh.dev/install.ps1 | iex
-          "$env:LOCALAPPDATA\nsh\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
       - name: Package
         shell: pwsh
         run: |
@@ -144,10 +140,9 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/download-artifact@v4
         with: { path: dist, merge-multiple: true }
-      - name: Install nsh
-        run: |
-          curl -fsSL https://nsh.dev/install.sh | NSH_VERSION=$NSH_VERSION sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - uses: native-shell/setup-nsh@v1
+        with:
+          version: ${{ env.NSH_VERSION }}
       - name: Update manifest
         env:
           UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
