@@ -3,7 +3,7 @@
 // 座位 0 是玩家，1 下家，2 对家，3 上家；出牌顺序 0 → 1 → 2 → 3。
 // 一家胡了就离场，其余继续，直到只剩一家没胡或者牌墙摸完。
 
-import { t as tr } from "nsh/i18n";
+import { t as tr, type TranslationKey } from "nsh/i18n";
 import * as ai from "./ai";
 import { bestWaitScore, evaluate, fanName, isWin, MAX_FAN, type Meld, meldSize, points, type Score, type WinContext } from "./rules";
 import { type Counts, countsOf, fullSet, Rng, type Suit, suitName, suitOf, type Tile, tileName, sortTiles } from "./tile";
@@ -11,7 +11,7 @@ import { type Counts, countsOf, fullSet, Rng, type Suit, suitName, suitOf, type 
 export const HUMAN = 0;
 export const SEATS = 4;
 /** 座位名，按界面语言：你 / 下家 / 对家 / 上家。 */
-export const seatName = (seat: number) => tr(`seat.${seat}`);
+export const seatName = (seat: number) => tr(`seat.${seat}` as TranslationKey);
 
 /** 一家胡牌的记录。 */
 export interface Win {

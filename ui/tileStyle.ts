@@ -2,10 +2,11 @@
 // 这里只保存玩家选的是哪一套，并记住到下次。
 
 import { signal, Storage } from "nsh";
+import type { TranslationKey } from "nsh/i18n";
 
 export type TileStyle = "red" | "blue" | "gold";
 
-export const TILE_STYLES: { id: TileStyle; name: string }[] = [
+export const TILE_STYLES: { id: TileStyle; name: TranslationKey }[] = [
   { id: "red", name: "style.red" },
   { id: "blue", name: "style.blue" },
   { id: "gold", name: "style.gold" },

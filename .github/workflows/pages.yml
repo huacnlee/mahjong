@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  NSH_VERSION: nightly
+  NSH_VERSION: v0.11.0
 
 jobs:
   build:
