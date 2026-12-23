@@ -33,7 +33,8 @@ jobs:
         run: nsh test
       - name: macOS
         run: |
-          nsh package --target macos -o out/macos
+          # NSH 0.10 起不加 --sign 就不签名，也不生成更新包；`-` 是临时签名。
+          nsh package --target macos --sign - -o out/macos
           mkdir -p dist
           ditto -c -k --keepParent out/macos/*.app dist/mahjong-macos-arm64.zip
           # nsh package 同时生成自动更新用的包：<名字>-<版本>-<系统>-<架构>。
