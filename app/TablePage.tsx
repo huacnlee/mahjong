@@ -179,7 +179,7 @@ function ResultDialog(props: { table: Table; open: () => boolean; onClose: () =>
 }
 
 export function RulesDialog(props: { open: () => boolean; onClose: () => void }) {
-  const KEYS = ["tiles", "void", "blood", "chips", "fan", "bonus", "wind", "draw"];
+  const KEYS = ["tiles", "void", "blood", "chips", "fan", "bonus", "wind", "draw"] as const;
   return (
     <Dialog open={props.open()} title={tr("rules.title")} dismissible onClose={props.onClose} width="md" footer={
         <>
