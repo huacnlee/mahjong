@@ -23,7 +23,9 @@ function wav(samples: Float32Array): Uint8Array {
   v.setUint16(34, 16, true);
   str(36, "data");
   v.setUint32(40, samples.length * 2, true);
-  samples.forEach((s, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+  for (let i = 0; i < samples.length; i++) {
+    v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, samples[i])) * 32767, true);
+  }
   return bytes;
 }
 
@@ -53,17 +55,23 @@ function bandpass(freq: number, q: number) {
   };
 }
 
-/** 渲染 seconds 秒，fn 逐个采样给出 [-1, 1] 的值；头尾 2ms 淡入淡出，避免爆音。 */
-function render(seconds: number, fn: (t: number) => number): Uint8Array {
-  const n = Math.floor(seconds * RATE);
-  const out = new Float32Array(n);
-  for (let i = 0; i < n; i++) out[i] = fn(i / RATE);
+/** 头尾 2ms 淡入淡出并编码成 WAV，避免爆音。 */
+function finish(out: Float32Array): Uint8Array {
+  const n = out.length;
   const edge = Math.floor(0.002 * RATE);
   for (let i = 0; i < edge; i++) {
     out[i] *= i / edge;
     out[n - 1 - i] *= i / edge;
   }
   return wav(out);
+}
+
+/** 渲染 seconds 秒，fn 逐个采样给出 [-1, 1] 的值；头尾 2ms 淡入淡出，避免爆音。 */
+function render(seconds: number, fn: (t: number) => number): Uint8Array {
+  const n = Math.floor(seconds * RATE);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = fn(i / RATE);
+  return finish(out);
 }
 
 const TAU = Math.PI * 2;
@@ -97,21 +105,45 @@ const bell = (f: number, t: number, tau: number) =>
 const slap = (seed: number, pitch: number) => () =>
   render(0.16, hit({ at: 0.004, pitch, gain: 0.55, table: 0.45, seed }));
 
+/** 把一次撞击直接叠加到采样缓冲区的有效区间 [at, at + 0.12s]，避免对整段采样做空转遍历。 */
+function addHit(out: Float32Array, opts: { at: number; pitch: number; gain: number; table: number; seed: number }) {
+  const start = Math.max(0, Math.floor(opts.at * RATE));
+  const end = Math.min(out.length, Math.ceil((opts.at + 0.12) * RATE) + 1);
+  if (start >= end) return;
+  const n = noiseSource(opts.seed);
+  const shell = bandpass(opts.pitch, 2.2);
+  const body = bandpass(opts.pitch * 0.48, 3);
+  for (let i = start; i < end; i++) {
+    const u = i / RATE - opts.at;
+    if (u < 0) continue;
+    if (u > 0.12) break;
+    const raw = n();
+    const click = shell(raw) * 2.3 * Math.exp(-u / 0.006) + body(raw) * 1.15 * Math.exp(-u / 0.012);
+    const ring = 0.25 * Math.sin(TAU * opts.pitch * 1.03 * u) * Math.exp(-u / 0.01);
+    const thump = opts.table * Math.sin(TAU * 165 * u) * Math.exp(-u / 0.03);
+    out[i] += opts.gain * (click + ring + thump);
+  }
+}
+
 /** 洗牌：一大把牌互相碰撞，先密后疏，带一点桌面的沙沙声。 */
 function shuffle() {
   const rnd = noiseSource(99);
-  const parts: ((t: number) => number)[] = [];
   const len = 1.8;
+  const n = Math.floor(len * RATE);
+  const out = new Float32Array(n);
+  const hiss = noiseSource(7);
+  const felt = bandpass(1800, 0.7);
+  for (let i = 0; i < n; i++) {
+    const t = i / RATE;
+    out[i] = 0.05 * felt(hiss()) * Math.min(1, t / 0.15) * Math.max(0, 1 - t / len);
+  }
   for (let i = 0; i < 120; i++) {
     const r = (rnd() + 1) / 2;
     const at = 0.02 + Math.pow(r, 1.6) * (len - 0.25);
     const fade = 1 - at / len;
-    parts.push(hit({ at, pitch: 2300 + ((rnd() + 1) / 2) * 1900, gain: 0.08 + 0.18 * fade * ((rnd() + 1) / 2), table: 0.05, seed: 1000 + i }));
+    addHit(out, { at, pitch: 2300 + ((rnd() + 1) / 2) * 1900, gain: 0.08 + 0.18 * fade * ((rnd() + 1) / 2), table: 0.05, seed: 1000 + i });
   }
-  const hiss = noiseSource(7);
-  const felt = bandpass(1800, 0.7);
-  const clatter = sum(parts);
-  return render(len, (t) => clatter(t) + 0.05 * felt(hiss()) * Math.min(1, t / 0.15) * Math.max(0, 1 - t / len));
+  return finish(out);
 }
 
 const SOURCES = {
