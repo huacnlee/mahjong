@@ -1,7 +1,7 @@
 {
   "name": "Mojiang",
   "id": "com.huacnlee.mahjong",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "build": 5,
   "theme": "theme.json",
   "window": {
