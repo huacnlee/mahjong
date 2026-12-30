@@ -93,7 +93,8 @@ jobs:
             nsh package --target android -o out/android
           fi
           mkdir -p dist
-          cp out/android/*.apk dist/mahjong-android.apk
+          # NSH 0.12 起还会生成按架构拆分的更新用 APK，这里只取通用包。
+          cp out/android/Mojiang.apk dist/mahjong-android.apk
       - uses: actions/upload-artifact@v4
         with: { name: android, path: dist/* }
 
