@@ -124,11 +124,11 @@ test("标题栏可以切换中英文", async () => {
   expect(app.texts()).toContain("Start");
   // 开局对话框里切换。
   await app.press("id:lang-zh-CN");
-  expect(app.texts()).toContain("开始");
+  await app.waitFor("text:开始");
   await app.press("id:start");
   await app.waitFor("id:start", { state: "gone" });
   // 标题栏里切换。
-  expect(app.texts()).toContain("English");
+  await app.waitFor("text:English");
   await app.press("id:language");
-  expect(app.texts()).toContain("New round");
+  await app.waitFor("text:New round");
 });
